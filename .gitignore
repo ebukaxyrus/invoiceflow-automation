@@ -1,0 +1,7 @@
+*.env
+.env.*
+*production*.json
+*backup*.json
+private/
+.DS_Store
+Thumbs.db
