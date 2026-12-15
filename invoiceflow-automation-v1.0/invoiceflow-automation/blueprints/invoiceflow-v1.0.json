@@ -1,0 +1,2145 @@
+{
+  "name": "InvoiceFlow - Automated Invoice Generation",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        },
+        "parameters": [
+          {
+            "name": "hook",
+            "type": "hook:gateway-webhook",
+            "label": "Webhook",
+            "required": true
+          },
+          {
+            "name": "maxResults",
+            "type": "number",
+            "label": "Maximum number of results"
+          }
+        ],
+        "interface": [
+          {
+            "name": "eventId",
+            "type": "text"
+          },
+          {
+            "name": "eventType",
+            "type": "text"
+          },
+          {
+            "name": "createdAt",
+            "type": "text"
+          },
+          {
+            "name": "data",
+            "spec": [
+              {
+                "name": "responseId",
+                "type": "text"
+              },
+              {
+                "name": "submissionId",
+                "type": "text"
+              },
+              {
+                "name": "respondentId",
+                "type": "text"
+              },
+              {
+                "name": "locale",
+                "type": "text"
+              },
+              {
+                "name": "formId",
+                "type": "text"
+              },
+              {
+                "name": "formName",
+                "type": "text"
+              },
+              {
+                "name": "createdAt",
+                "type": "text"
+              },
+              {
+                "name": "submissionPdfUrl",
+                "type": "text"
+              },
+              {
+                "name": "submissionPreviewUrl",
+                "type": "text"
+              },
+              {
+                "name": "fields",
+                "spec": {
+                  "spec": [
+                    {
+                      "name": "key",
+                      "type": "text"
+                    },
+                    {
+                      "name": "label",
+                      "type": "text"
+                    },
+                    {
+                      "name": "type",
+                      "type": "text"
+                    },
+                    {
+                      "name": "value",
+                      "type": "text"
+                    }
+                  ],
+                  "type": "collection"
+                },
+                "type": "array"
+              }
+            ],
+            "type": "collection"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "variables": [
+          {
+            "name": "business_name",
+            "value": "{{get(map(1.data.fields; \"value\"; \"label\"; \"Business Name\"); 1)}}"
+          },
+          {
+            "name": "customer_name",
+            "value": "{{get(map(1.data.fields; \"value\"; \"label\"; \"Customer Name\"); 1)}}"
+          },
+          {
+            "name": "customer_email",
+            "value": "{{get(map(1.data.fields; \"value\"; \"label\"; \"Customer Email\"); 1)}}"
+          },
+          {
+            "name": "product_service",
+            "value": "{{get(map(1.data.fields; \"value\"; \"label\"; \"Product or Service\"); 1)}}"
+          },
+          {
+            "name": "service_description",
+            "value": "{{get(map(1.data.fields; \"value\"; \"label\"; \"Service Description\"); 1)}}"
+          },
+          {
+            "name": "quantity",
+            "value": "{{get(map(1.data.fields; \"value\"; \"label\"; \"Quantity\"); 1)}}"
+          },
+          {
+            "name": "unit_price",
+            "value": "{{get(map(1.data.fields; \"value\"; \"label\"; \"Unit Price (NGN)\"); 1)}}"
+          },
+          {
+            "name": "discount",
+            "value": "{{get(map(1.data.fields; \"value\"; \"label\"; \"Discount (%)\"); 1)}}"
+          },
+          {
+            "name": "due_date",
+            "value": "{{get(map(1.data.fields; \"value\"; \"label\"; \"Payment Due Date\"); 1)}}"
+          },
+          {
+            "name": "additional_notes",
+            "value": "{{get(map(1.data.fields; \"value\"; \"label\"; \"Additional Notes\"); 1)}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Extract Invoice Data"
+        },
+        "expect": [
+          {
+            "name": "variables",
+            "spec": {
+              "name": "value",
+              "spec": [
+                {
+                  "name": "name",
+                  "type": "text",
+                  "label": "Variable name",
+                  "required": true
+                },
+                {
+                  "name": "value",
+                  "type": "any",
+                  "label": "Variable value"
+                }
+              ],
+              "type": "collection",
+              "label": "Variable"
+            },
+            "type": "array",
+            "label": "Variables",
+            "validate": {
+              "unique": {
+                "by": "name"
+              },
+              "minItems": 1
+            }
+          }
+        ],
+        "interface": [
+          {
+            "name": "business_name",
+            "type": "any",
+            "label": "business_name"
+          },
+          {
+            "name": "customer_name",
+            "type": "any",
+            "label": "customer_name"
+          },
+          {
+            "name": "customer_email",
+            "type": "any",
+            "label": "customer_email"
+          },
+          {
+            "name": "product_service",
+            "type": "any",
+            "label": "product_service"
+          },
+          {
+            "name": "service_description",
+            "type": "any",
+            "label": "service_description"
+          },
+          {
+            "name": "quantity",
+            "type": "any",
+            "label": "quantity"
+          },
+          {
+            "name": "unit_price",
+            "type": "any",
+            "label": "unit_price"
+          },
+          {
+            "name": "discount",
+            "type": "any",
+            "label": "discount"
+          },
+          {
+            "name": "due_date",
+            "type": "any",
+            "label": "due_date"
+          },
+          {
+            "name": "additional_notes",
+            "type": "any",
+            "label": "additional_notes"
+          }
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "module": "datastore:ExistRecord",
+      "version": 1,
+      "parameters": {},
+      "filter": {
+        "name": "Validate Invoice Inputs",
+        "conditions": [
+          [
+            {
+              "a": "{{2.quantity}}",
+              "b": "1",
+              "o": "number:greaterorequal"
+            },
+            {
+              "a": "{{2.quantity}}",
+              "b": "1000",
+              "o": "number:lessorequal"
+            },
+            {
+              "a": "{{2.unit_price}}",
+              "b": "1",
+              "o": "number:greaterorequal"
+            },
+            {
+              "a": "{{2.unit_price}}",
+              "b": "100000000",
+              "o": "number:lessorequal"
+            },
+            {
+              "a": "{{2.discount}}",
+              "b": "0",
+              "o": "number:greaterorequal"
+            },
+            {
+              "a": "{{2.discount}}",
+              "b": "100",
+              "o": "number:lessorequal"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "key": "{{1.data.submissionId}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Check Duplicate Submission"
+        },
+        "parameters": [
+          {
+            "name": "datastore",
+            "type": "datastore",
+            "label": "Data store",
+            "required": true
+          }
+        ],
+        "expect": [
+          {
+            "name": "key",
+            "type": "text",
+            "label": "Key",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "module": "datastore:AddRecord",
+      "version": 1,
+      "parameters": {},
+      "filter": {
+        "name": "Allow New Submissions Only",
+        "conditions": [
+          [
+            {
+              "a": "{{14.exist}}",
+              "b": "false",
+              "o": "text:equal"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "key": "{{1.data.submissionId}}",
+        "overwrite": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "Register Submission ID"
+        },
+        "parameters": [
+          {
+            "name": "datastore",
+            "type": "datastore",
+            "label": "Data store",
+            "required": true
+          }
+        ],
+        "expect": [
+          {
+            "name": "key",
+            "type": "text",
+            "label": "Key"
+          },
+          {
+            "name": "overwrite",
+            "type": "boolean",
+            "label": "Overwrite an existing record",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 26,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "filter": null,
+      "mapper": {
+        "variables": [
+          {
+            "name": "subtotal",
+            "value": "{{round(2.quantity * 2.unit_price * 100) / 100}}"
+          },
+          {
+            "name": "discount_amount",
+            "value": "{{round((round(2.quantity * 2.unit_price * 100) / 100) * 2.discount) / 100}}"
+          },
+          {
+            "name": "total_amount",
+            "value": "{{round(((round(2.quantity * 2.unit_price * 100) / 100) - (round((round(2.quantity * 2.unit_price * 100) / 100) * 2.discount) / 100)) * 100) / 100}}"
+          },
+          {
+            "name": "invoice_id",
+            "value": "INV-{{1.data.submissionId}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 1385,
+          "y": -810,
+          "name": "Invoice Calculation Engine"
+        },
+        "expect": [
+          {
+            "name": "variables",
+            "spec": {
+              "name": "value",
+              "spec": [
+                {
+                  "name": "name",
+                  "type": "text",
+                  "label": "Variable name",
+                  "required": true
+                },
+                {
+                  "name": "value",
+                  "type": "any",
+                  "label": "Variable value"
+                }
+              ],
+              "type": "collection",
+              "label": "Variable"
+            },
+            "type": "array",
+            "label": "Variables",
+            "validate": {
+              "unique": {
+                "by": "name"
+              },
+              "minItems": 1
+            }
+          }
+        ],
+        "interface": [
+          {
+            "name": "subtotal",
+            "type": "any",
+            "label": "subtotal"
+          },
+          {
+            "name": "discount_amount",
+            "type": "any",
+            "label": "discount_amount"
+          },
+          {
+            "name": "total_amount",
+            "type": "any",
+            "label": "total_amount"
+          },
+          {
+            "name": "invoice_id",
+            "type": "any",
+            "label": "invoice_id"
+          }
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "module": "google-sheets:addRow",
+      "version": 2,
+      "parameters": {},
+      "mapper": {
+        "from": "drive",
+        "mode": "select",
+        "values": {
+          "0": "{{26.invoice_id}}",
+          "1": "{{1.data.submissionId}}",
+          "2": "{{1.data.createdAt}}",
+          "3": "{{2.business_name}}",
+          "4": "{{2.customer_name}}",
+          "5": "{{2.customer_email}}",
+          "6": "{{2.product_service}}",
+          "7": "{{2.service_description}}",
+          "8": "{{2.quantity}}",
+          "9": "{{2.unit_price}}",
+          "10": "{{2.discount}}",
+          "11": "{{26.subtotal}}",
+          "12": "{{26.discount_amount}}",
+          "13": "{{26.total_amount}}",
+          "14": "{{2.due_date}}",
+          "15": "{{2.additional_notes}}",
+          "16": "NGN",
+          "17": "PENDING",
+          "19": "PENDING"
+        },
+        "sheetId": "Invoices",
+        "includesHeaders": true,
+        "insertDataOption": "INSERT_ROWS",
+        "useColumnHeaders": false,
+        "valueInputOption": "USER_ENTERED",
+        "insertUnformatted": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 1980,
+          "y": -1190
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:google",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "expect": [
+          {
+            "name": "mode",
+            "type": "select",
+            "label": "Search Method",
+            "required": true,
+            "validate": {
+              "enum": [
+                "select",
+                "fromAll",
+                "map"
+              ]
+            }
+          },
+          {
+            "name": "insertUnformatted",
+            "type": "boolean",
+            "label": "Unformatted",
+            "required": true
+          },
+          {
+            "name": "valueInputOption",
+            "type": "select",
+            "label": "Value input option",
+            "required": true,
+            "validate": {
+              "enum": [
+                "USER_ENTERED",
+                "RAW"
+              ]
+            }
+          },
+          {
+            "name": "insertDataOption",
+            "type": "select",
+            "label": "Insert data option",
+            "validate": {
+              "enum": [
+                "INSERT_ROWS",
+                "OVERWRITE"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "type": "select",
+            "label": "Drive",
+            "required": true,
+            "validate": {
+              "enum": [
+                "drive",
+                "share",
+                "team"
+              ]
+            }
+          },
+          {
+            "name": "spreadsheetId",
+            "type": "file",
+            "label": "Spreadsheet Name",
+            "required": true
+          },
+          {
+            "name": "sheetId",
+            "type": "select",
+            "label": "Sheet Name",
+            "required": true
+          },
+          {
+            "name": "includesHeaders",
+            "type": "select",
+            "label": "Table contains headers",
+            "required": true,
+            "validate": {
+              "enum": [
+                true,
+                false
+              ]
+            }
+          },
+          {
+            "name": "useColumnHeaders",
+            "type": "select",
+            "label": "Use column headers as IDs of the columns",
+            "required": true,
+            "validate": {
+              "enum": [
+                true,
+                false
+              ]
+            }
+          },
+          {
+            "name": "values",
+            "spec": [
+              {
+                "name": "0",
+                "type": "text",
+                "label": "Invoice ID (A)"
+              },
+              {
+                "name": "1",
+                "type": "text",
+                "label": "Submission ID (B)"
+              },
+              {
+                "name": "2",
+                "type": "text",
+                "label": "Created At (C)"
+              },
+              {
+                "name": "3",
+                "type": "text",
+                "label": "Business Name (D)"
+              },
+              {
+                "name": "4",
+                "type": "text",
+                "label": "Customer Name (E)"
+              },
+              {
+                "name": "5",
+                "type": "text",
+                "label": "Customer Email (F)"
+              },
+              {
+                "name": "6",
+                "type": "text",
+                "label": "Product or Service (G)"
+              },
+              {
+                "name": "7",
+                "type": "text",
+                "label": "Service Description (H)"
+              },
+              {
+                "name": "8",
+                "type": "text",
+                "label": "Quantity (I)"
+              },
+              {
+                "name": "9",
+                "type": "text",
+                "label": "Unit Price (NGN) (J)"
+              },
+              {
+                "name": "10",
+                "type": "text",
+                "label": "Discount (%) (K)"
+              },
+              {
+                "name": "11",
+                "type": "text",
+                "label": "Subtotal (NGN) (L)"
+              },
+              {
+                "name": "12",
+                "type": "text",
+                "label": "Discount Amount (NGN) (M)"
+              },
+              {
+                "name": "13",
+                "type": "text",
+                "label": "Total Amount (NGN) (N)"
+              },
+              {
+                "name": "14",
+                "type": "text",
+                "label": "Payment Due Date (O)"
+              },
+              {
+                "name": "15",
+                "type": "text",
+                "label": "Additional Notes (P)"
+              },
+              {
+                "name": "16",
+                "type": "text",
+                "label": "Currency (Q)"
+              },
+              {
+                "name": "17",
+                "type": "text",
+                "label": "Invoice Status (R)"
+              },
+              {
+                "name": "18",
+                "type": "text",
+                "label": "PDF Link (S)"
+              },
+              {
+                "name": "19",
+                "type": "text",
+                "label": "Email Status (T)"
+              },
+              {
+                "name": "20",
+                "type": "text",
+                "label": "(U)"
+              },
+              {
+                "name": "21",
+                "type": "text",
+                "label": "(V)"
+              },
+              {
+                "name": "22",
+                "type": "text",
+                "label": "(W)"
+              },
+              {
+                "name": "23",
+                "type": "text",
+                "label": "(X)"
+              },
+              {
+                "name": "24",
+                "type": "text",
+                "label": "(Y)"
+              },
+              {
+                "name": "25",
+                "type": "text",
+                "label": "(Z)"
+              }
+            ],
+            "type": "collection",
+            "label": "Values in columns",
+            "metadata": [
+              [
+                [
+                  "\tInvoice ID",
+                  "Submission ID",
+                  "Created At",
+                  "Business Name",
+                  "\tCustomer Name",
+                  "\tCustomer Email",
+                  "\tProduct or Service",
+                  "Service Description",
+                  "\tQuantity",
+                  "Unit Price (NGN)",
+                  "\tDiscount (%)",
+                  "\tSubtotal (NGN)",
+                  "\tDiscount Amount (NGN)",
+                  "\tTotal Amount (NGN)",
+                  "\tPayment Due Date",
+                  "\tAdditional Notes",
+                  "\tCurrency",
+                  "\tInvoice Status",
+                  "\tPDF Link",
+                  "\tEmail Status"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "onerror": [
+        {
+          "id": 18,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {
+            "retry": false
+          },
+          "metadata": {
+            "designer": {
+              "x": 1643,
+              "y": 291
+            },
+            "expect": [
+              {
+                "name": "retry",
+                "type": "boolean",
+                "label": "Retry automatically",
+                "required": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "module": "google-docs:createADocumentFromTemplate",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "from": "drive",
+        "name": "Invoice - {{26.invoice_id}}",
+        "select": "dropdown",
+        "requests": {
+          "discount": "{{2.discount}}",
+          "due_date": "{{2.due_date}}",
+          "quantity": "{{2.quantity}}",
+          "subtotal": "{{26.subtotal}}",
+          "invoice_id": "{{26.invoice_id}}",
+          "unit_price": "{{2.unit_price}}",
+          "invoice_date": "{{1.data.createdAt}}",
+          "total_amount": "{{26.total_amount}}",
+          "business_name": "{{2.business_name}}",
+          "customer_name": "{{2.customer_name}}",
+          "customer_email": "{{2.customer_email}}",
+          "discount_amount": "{{26.discount_amount}}",
+          "product_service": "{{2.product_service}}",
+          "additional_notes": "{{2.additional_notes}}",
+          "service_description": "{{2.service_description}}"
+        },
+        "destination": "drive"
+      },
+      "metadata": {
+        "designer": {
+          "x": 2204,
+          "y": -379
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:google",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "expect": [
+          {
+            "name": "select",
+            "type": "select",
+            "label": "Create a Document from a Template",
+            "required": true,
+            "validate": {
+              "enum": [
+                "map",
+                "dropdown"
+              ]
+            }
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "label": "Title",
+            "required": true
+          },
+          {
+            "name": "destination",
+            "type": "select",
+            "label": "New Drive Location",
+            "required": true,
+            "validate": {
+              "enum": [
+                "drive",
+                "share",
+                "team"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "type": "select",
+            "label": "Choose a Drive",
+            "required": true,
+            "validate": {
+              "enum": [
+                "drive",
+                "share",
+                "team"
+              ]
+            }
+          },
+          {
+            "name": "document",
+            "type": "file",
+            "label": "Document ID",
+            "required": true
+          },
+          {
+            "name": "requests",
+            "spec": [
+              {
+                "name": "invoice_id",
+                "type": "any"
+              },
+              {
+                "name": "business_name",
+                "type": "any"
+              },
+              {
+                "name": "customer_name",
+                "type": "any"
+              },
+              {
+                "name": "customer_email",
+                "type": "any"
+              },
+              {
+                "name": "invoice_date",
+                "type": "any"
+              },
+              {
+                "name": "due_date",
+                "type": "any"
+              },
+              {
+                "name": "product_service",
+                "type": "any"
+              },
+              {
+                "name": "service_description",
+                "type": "any"
+              },
+              {
+                "name": "quantity",
+                "type": "any"
+              },
+              {
+                "name": "unit_price",
+                "type": "any"
+              },
+              {
+                "name": "subtotal",
+                "type": "any"
+              },
+              {
+                "name": "discount",
+                "type": "any"
+              },
+              {
+                "name": "discount_amount",
+                "type": "any"
+              },
+              {
+                "name": "total_amount",
+                "type": "any"
+              },
+              {
+                "name": "additional_notes",
+                "type": "any"
+              }
+            ],
+            "type": "collection",
+            "label": "Values"
+          },
+          {
+            "name": "folderId",
+            "type": "folder",
+            "label": "New Document's Location",
+            "required": true
+          }
+        ]
+      },
+      "onerror": [
+        {
+          "id": 19,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {
+            "retry": false
+          },
+          "metadata": {
+            "designer": {
+              "x": 2246,
+              "y": 230
+            },
+            "expect": [
+              {
+                "name": "retry",
+                "type": "boolean",
+                "label": "Retry automatically",
+                "required": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "module": "google-docs:exportADocument",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "document": "{{8.id}}",
+        "mimeType": "application/pdf",
+        "destination": "drive"
+      },
+      "metadata": {
+        "designer": {
+          "x": 2668,
+          "y": -675,
+          "name": "Convert Invoice to PDF"
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:google",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "expect": [
+          {
+            "name": "destination",
+            "type": "select",
+            "label": "Choose a Drive",
+            "required": true,
+            "validate": {
+              "enum": [
+                "drive",
+                "share",
+                "team"
+              ]
+            }
+          },
+          {
+            "name": "mimeType",
+            "type": "select",
+            "label": "Type",
+            "required": true,
+            "validate": {
+              "enum": [
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "application/vnd.oasis.opendocument.text",
+                "application/rtf",
+                "application/pdf",
+                "text/plain",
+                "text/html",
+                "application/epub+zip"
+              ]
+            }
+          },
+          {
+            "name": "document",
+            "type": "file",
+            "label": "Document ID",
+            "required": true
+          }
+        ]
+      },
+      "onerror": [
+        {
+          "id": 20,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {
+            "count": "3",
+            "retry": true,
+            "interval": "15"
+          },
+          "metadata": {
+            "designer": {
+              "x": 2775,
+              "y": 152
+            },
+            "expect": [
+              {
+                "name": "retry",
+                "type": "boolean",
+                "label": "Retry automatically",
+                "required": true
+              },
+              {
+                "name": "count",
+                "type": "uinteger",
+                "label": "Number of retries",
+                "required": true,
+                "validate": {
+                  "max": 10000,
+                  "min": 1
+                }
+              },
+              {
+                "name": "interval",
+                "type": "uinteger",
+                "label": "Minutes between retries",
+                "required": true,
+                "validate": {
+                  "max": 44640,
+                  "min": 1
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "module": "google-drive:uploadAFile",
+      "version": 4,
+      "parameters": {},
+      "mapper": {
+        "data": "{{9.data}}",
+        "select": "value",
+        "convert": false,
+        "filename": "{{26.invoice_id}}.pdf",
+        "destination": "drive"
+      },
+      "metadata": {
+        "designer": {
+          "x": 3373,
+          "y": -743
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:google-restricted,google-drive",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "expect": [
+          {
+            "name": "select",
+            "type": "select",
+            "label": "Enter a Folder ID",
+            "required": true,
+            "validate": {
+              "enum": [
+                "map",
+                "value"
+              ]
+            }
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "label": "New File Name"
+          },
+          {
+            "name": "filename",
+            "type": "text",
+            "label": "File Name",
+            "required": true
+          },
+          {
+            "name": "data",
+            "type": "buffer",
+            "label": "Data",
+            "required": true
+          },
+          {
+            "name": "convert",
+            "type": "boolean",
+            "label": "Convert a File",
+            "required": true
+          },
+          {
+            "name": "destination",
+            "type": "select",
+            "label": "New Drive Location",
+            "required": true,
+            "validate": {
+              "enum": [
+                "drive",
+                "share",
+                "team"
+              ]
+            }
+          },
+          {
+            "name": "folderId",
+            "type": "folder",
+            "label": "New Folder Location",
+            "required": true
+          }
+        ]
+      },
+      "onerror": [
+        {
+          "id": 21,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {
+            "retry": false
+          },
+          "metadata": {
+            "designer": {
+              "x": 3471,
+              "y": 38
+            },
+            "expect": [
+              {
+                "name": "retry",
+                "type": "boolean",
+                "label": "Retry automatically",
+                "required": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "module": "google-sheets:updateRow",
+      "version": 2,
+      "parameters": {},
+      "mapper": {
+        "from": "drive",
+        "mode": "select",
+        "values": {
+          "17": "Generated",
+          "18": "{{10.webViewLink}}",
+          "19": "Pending"
+        },
+        "sheetId": "Invoices",
+        "rowNumber": "{{7.rowNumber}}",
+        "includesHeaders": true,
+        "useColumnHeaders": false,
+        "valueInputOption": "USER_ENTERED"
+      },
+      "metadata": {
+        "designer": {
+          "x": 3901,
+          "y": -912,
+          "name": "Update Invoice Status"
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:google",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "expect": [
+          {
+            "name": "mode",
+            "type": "select",
+            "label": "Search Method",
+            "required": true,
+            "validate": {
+              "enum": [
+                "select",
+                "fromAll",
+                "map"
+              ]
+            }
+          },
+          {
+            "name": "valueInputOption",
+            "type": "select",
+            "label": "Value input option",
+            "required": true,
+            "validate": {
+              "enum": [
+                "USER_ENTERED",
+                "RAW"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "type": "select",
+            "label": "Drive",
+            "required": true,
+            "validate": {
+              "enum": [
+                "drive",
+                "share",
+                "team"
+              ]
+            }
+          },
+          {
+            "name": "spreadsheetId",
+            "type": "file",
+            "label": "Spreadsheet Name",
+            "required": true
+          },
+          {
+            "name": "sheetId",
+            "type": "select",
+            "label": "Sheet Name",
+            "required": true
+          },
+          {
+            "name": "rowNumber",
+            "type": "uinteger",
+            "label": "Row number",
+            "required": true
+          },
+          {
+            "name": "includesHeaders",
+            "type": "select",
+            "label": "Table contains headers",
+            "required": true,
+            "validate": {
+              "enum": [
+                true,
+                false
+              ]
+            }
+          },
+          {
+            "name": "useColumnHeaders",
+            "type": "select",
+            "label": "Use column headers as IDs of the columns",
+            "required": true,
+            "validate": {
+              "enum": [
+                true,
+                false
+              ]
+            }
+          },
+          {
+            "name": "values",
+            "spec": [
+              {
+                "name": "0",
+                "type": "text",
+                "label": "Invoice ID (A)"
+              },
+              {
+                "name": "1",
+                "type": "text",
+                "label": "Submission ID (B)"
+              },
+              {
+                "name": "2",
+                "type": "text",
+                "label": "Created At (C)"
+              },
+              {
+                "name": "3",
+                "type": "text",
+                "label": "Business Name (D)"
+              },
+              {
+                "name": "4",
+                "type": "text",
+                "label": "Customer Name (E)"
+              },
+              {
+                "name": "5",
+                "type": "text",
+                "label": "Customer Email (F)"
+              },
+              {
+                "name": "6",
+                "type": "text",
+                "label": "Product or Service (G)"
+              },
+              {
+                "name": "7",
+                "type": "text",
+                "label": "Service Description (H)"
+              },
+              {
+                "name": "8",
+                "type": "text",
+                "label": "Quantity (I)"
+              },
+              {
+                "name": "9",
+                "type": "text",
+                "label": "Unit Price (NGN) (J)"
+              },
+              {
+                "name": "10",
+                "type": "text",
+                "label": "Discount (%) (K)"
+              },
+              {
+                "name": "11",
+                "type": "text",
+                "label": "Subtotal (NGN) (L)"
+              },
+              {
+                "name": "12",
+                "type": "text",
+                "label": "Discount Amount (NGN) (M)"
+              },
+              {
+                "name": "13",
+                "type": "text",
+                "label": "Total Amount (NGN) (N)"
+              },
+              {
+                "name": "14",
+                "type": "text",
+                "label": "Payment Due Date (O)"
+              },
+              {
+                "name": "15",
+                "type": "text",
+                "label": "Additional Notes (P)"
+              },
+              {
+                "name": "16",
+                "type": "text",
+                "label": "Currency (Q)"
+              },
+              {
+                "name": "17",
+                "type": "text",
+                "label": "Invoice Status (R)"
+              },
+              {
+                "name": "18",
+                "type": "text",
+                "label": "PDF Link (S)"
+              },
+              {
+                "name": "19",
+                "type": "text",
+                "label": "Email Status (T)"
+              },
+              {
+                "name": "20",
+                "type": "text",
+                "label": "(U)"
+              },
+              {
+                "name": "21",
+                "type": "text",
+                "label": "(V)"
+              },
+              {
+                "name": "22",
+                "type": "text",
+                "label": "(W)"
+              },
+              {
+                "name": "23",
+                "type": "text",
+                "label": "(X)"
+              },
+              {
+                "name": "24",
+                "type": "text",
+                "label": "(Y)"
+              },
+              {
+                "name": "25",
+                "type": "text",
+                "label": "(Z)"
+              }
+            ],
+            "type": "collection",
+            "label": "Values in columns",
+            "metadata": [
+              [
+                [
+                  "\tInvoice ID",
+                  "Submission ID",
+                  "Created At",
+                  "Business Name",
+                  "\tCustomer Name",
+                  "\tCustomer Email",
+                  "\tProduct or Service",
+                  "Service Description",
+                  "\tQuantity",
+                  "Unit Price (NGN)",
+                  "\tDiscount (%)",
+                  "\tSubtotal (NGN)",
+                  "\tDiscount Amount (NGN)",
+                  "\tTotal Amount (NGN)",
+                  "\tPayment Due Date",
+                  "\tAdditional Notes",
+                  "\tCurrency",
+                  "\tInvoice Status",
+                  "\tPDF Link",
+                  "\tEmail Status"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "onerror": [
+        {
+          "id": 22,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {
+            "count": "3",
+            "retry": true,
+            "interval": "15"
+          },
+          "metadata": {
+            "designer": {
+              "x": 3934,
+              "y": -189
+            },
+            "expect": [
+              {
+                "name": "retry",
+                "type": "boolean",
+                "label": "Retry automatically",
+                "required": true
+              },
+              {
+                "name": "count",
+                "type": "uinteger",
+                "label": "Number of retries",
+                "required": true,
+                "validate": {
+                  "max": 10000,
+                  "min": 1
+                }
+              },
+              {
+                "name": "interval",
+                "type": "uinteger",
+                "label": "Minutes between retries",
+                "required": true,
+                "validate": {
+                  "max": 44640,
+                  "min": 1
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "module": "google-email:sendAnEmail",
+      "version": 4,
+      "parameters": {},
+      "mapper": {
+        "to": [
+          "{{2.customer_email}}"
+        ],
+        "content": "\n<div style=\"background:#f1f5f9;padding:24px;font-family:Arial,sans-serif;color:#334155;\">\n  <div style=\"max-width:600px;margin:0 auto;background:#ffffff;border-radius:10px;overflow:hidden;\">\n\n    <div style=\"background:#1e3a5f;padding:28px;color:#ffffff;\">\n      <h1 style=\"margin:0;font-size:30px;\">InvoiceFlow</h1>\n      <p style=\"margin:8px 0 0;color:#cbd5e1;font-size:14px;\">\n        Automated Invoice Generation System\n      </p>\n    </div>\n\n    <div style=\"padding:28px;\">\n\n      <h2 style=\"color:#1e3a5f;margin-top:0;\">\n        Your invoice is ready!\n      </h2>\n\n      <p>Hello,</p>\n\n      <p>\n        Your demonstration invoice has been successfully generated.\n        Please find your personalised PDF invoice attached to this email.\n      </p>\n\n      <div style=\"background:#f8fafc;border:1px solid #e2e8f0;padding:20px;border-radius:8px;\">\n\n        <h3 style=\"color:#1e3a5f;margin-top:0;\">\n          Invoice Summary\n        </h3>\n\n        <p><strong>Invoice Reference:</strong> {{26.invoice_id}} </p>\n        <p><strong>Currency:</strong> NGN</p>\n\n        <hr style=\"border:0;border-top:1px solid #e2e8f0;\">\n\n        <p style=\"color:#64748b;\">Total Amount</p>\n\n        <p style=\"font-size:28px;font-weight:bold;color:#1e3a5f;\">\n          ₦{{formatNumber(26.total_amount; 2; \".\"; \",\")}}\n\n        </p>\n\n      </div>\n\n      <p style=\"margin-top:24px;\">\n        Your generated PDF invoice is attached to this email.\n      </p>\n\n      <p>Thank you for using InvoiceFlow.</p>\n\n      <p>\n        Best regards,<br>\n        <strong>InvoiceFlow Team</strong>\n      </p>\n\n    </div>\n\n    <div style=\"background:#e2e8f0;padding:20px;text-align:center;font-size:12px;color:#475569;\">\n      <p>Automatically generated by InvoiceFlow.</p>\n      <p>Portfolio demonstration — not a request for payment.</p>\n    </div>\n\n  </div>\n</div>\n",
+        "subject": "Your Invoice - {{26.invoice_id}}",
+        "bodyType": "rawHtml",
+        "attachments": [
+          {
+            "data": "{{9.data}}",
+            "filename": "{{26.invoice_id}}.pdf"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 4402,
+          "y": -1409,
+          "name": "Deliver PDF Invoice"
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:google-email",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "expect": [
+          {
+            "name": "to",
+            "spec": {
+              "name": "value",
+              "type": "email",
+              "label": "Recipient email address",
+              "required": true,
+              "validate": true
+            },
+            "type": "array",
+            "label": "To",
+            "required": true
+          },
+          {
+            "name": "subject",
+            "type": "text",
+            "label": "Subject"
+          },
+          {
+            "name": "bodyType",
+            "type": "select",
+            "label": "Body type",
+            "required": true,
+            "validate": {
+              "enum": [
+                "rawHtml",
+                "collection"
+              ]
+            }
+          },
+          {
+            "name": "attachments",
+            "spec": {
+              "name": "value",
+              "spec": [
+                {
+                  "name": "filename",
+                  "type": "filename",
+                  "label": "File name",
+                  "required": true,
+                  "semantic": "file:name"
+                },
+                {
+                  "name": "data",
+                  "type": "buffer",
+                  "label": "Data",
+                  "required": true,
+                  "semantic": "file:data"
+                }
+              ],
+              "type": "collection",
+              "label": "Attachment"
+            },
+            "type": "array",
+            "label": "Attachments"
+          },
+          {
+            "name": "from",
+            "type": "select",
+            "label": "From"
+          },
+          {
+            "name": "cc",
+            "spec": {
+              "name": "value",
+              "type": "email",
+              "label": "Recipient email address"
+            },
+            "type": "array",
+            "label": "CC recipients"
+          },
+          {
+            "name": "bcc",
+            "spec": {
+              "name": "value",
+              "type": "email",
+              "label": "Recipient email address"
+            },
+            "type": "array",
+            "label": "BCC recipients"
+          },
+          {
+            "name": "emailHeaders",
+            "spec": {
+              "name": "value",
+              "spec": [
+                {
+                  "name": "key",
+                  "type": "text",
+                  "label": "Key",
+                  "required": true
+                },
+                {
+                  "name": "value",
+                  "type": "text",
+                  "label": "Value"
+                }
+              ],
+              "type": "collection",
+              "label": "Email header"
+            },
+            "type": "array",
+            "label": "Additional email headers"
+          },
+          {
+            "name": "content",
+            "type": "text",
+            "label": "Content"
+          }
+        ]
+      },
+      "onerror": [
+        {
+          "id": 25,
+          "module": "google-sheets:addRow",
+          "version": 2,
+          "parameters": {},
+          "filter": null,
+          "mapper": {
+            "from": "drive",
+            "mode": "select",
+            "values": {
+              "0": "{{now}}",
+              "1": "{{1.data.submissionId}}",
+              "2": "{{26.invoice_id}}",
+              "3": "Gmail - Deliver PDF Invoice",
+              "4": "{{12.error.type}}",
+              "5": "{{12.error.message}}",
+              "6": "Unresolved"
+            },
+            "sheetId": "Error Logs",
+            "includesHeaders": true,
+            "insertDataOption": "INSERT_ROWS",
+            "useColumnHeaders": false,
+            "valueInputOption": "USER_ENTERED",
+            "insertUnformatted": false
+          },
+          "metadata": {
+            "designer": {
+              "x": 4491,
+              "y": -760,
+              "name": "Log Email Delivery Error"
+            },
+            "parameters": [
+              {
+                "name": "__IMTCONN__",
+                "type": "account:google",
+                "label": "Connection",
+                "required": true
+              }
+            ],
+            "expect": [
+              {
+                "name": "mode",
+                "type": "select",
+                "label": "Search Method",
+                "required": true,
+                "validate": {
+                  "enum": [
+                    "select",
+                    "fromAll",
+                    "map"
+                  ]
+                }
+              },
+              {
+                "name": "insertUnformatted",
+                "type": "boolean",
+                "label": "Unformatted",
+                "required": true
+              },
+              {
+                "name": "valueInputOption",
+                "type": "select",
+                "label": "Value input option",
+                "required": true,
+                "validate": {
+                  "enum": [
+                    "USER_ENTERED",
+                    "RAW"
+                  ]
+                }
+              },
+              {
+                "name": "insertDataOption",
+                "type": "select",
+                "label": "Insert data option",
+                "validate": {
+                  "enum": [
+                    "INSERT_ROWS",
+                    "OVERWRITE"
+                  ]
+                }
+              },
+              {
+                "name": "from",
+                "type": "select",
+                "label": "Drive",
+                "required": true,
+                "validate": {
+                  "enum": [
+                    "drive",
+                    "share",
+                    "team"
+                  ]
+                }
+              },
+              {
+                "name": "spreadsheetId",
+                "type": "file",
+                "label": "Spreadsheet Name",
+                "required": true
+              },
+              {
+                "name": "sheetId",
+                "type": "select",
+                "label": "Sheet Name",
+                "required": true
+              },
+              {
+                "name": "includesHeaders",
+                "type": "select",
+                "label": "Table contains headers",
+                "required": true,
+                "validate": {
+                  "enum": [
+                    true,
+                    false
+                  ]
+                }
+              },
+              {
+                "name": "useColumnHeaders",
+                "type": "select",
+                "label": "Use column headers as IDs of the columns",
+                "required": true,
+                "validate": {
+                  "enum": [
+                    true,
+                    false
+                  ]
+                }
+              },
+              {
+                "name": "values",
+                "spec": [
+                  {
+                    "name": "0",
+                    "type": "text",
+                    "label": "Error Timestamp (A)"
+                  },
+                  {
+                    "name": "1",
+                    "type": "text",
+                    "label": "Submission ID (B)"
+                  },
+                  {
+                    "name": "2",
+                    "type": "text",
+                    "label": "Invoice ID (C)"
+                  },
+                  {
+                    "name": "3",
+                    "type": "text",
+                    "label": "Failed Module (D)"
+                  },
+                  {
+                    "name": "4",
+                    "type": "text",
+                    "label": "Error Type (E)"
+                  },
+                  {
+                    "name": "5",
+                    "type": "text",
+                    "label": "Error Message (F)"
+                  },
+                  {
+                    "name": "6",
+                    "type": "text",
+                    "label": "Resolution Status (G)"
+                  },
+                  {
+                    "name": "7",
+                    "type": "text",
+                    "label": "Resolution Notes (H)"
+                  },
+                  {
+                    "name": "8",
+                    "type": "text",
+                    "label": "(I)"
+                  },
+                  {
+                    "name": "9",
+                    "type": "text",
+                    "label": "(J)"
+                  },
+                  {
+                    "name": "10",
+                    "type": "text",
+                    "label": "(K)"
+                  },
+                  {
+                    "name": "11",
+                    "type": "text",
+                    "label": "(L)"
+                  },
+                  {
+                    "name": "12",
+                    "type": "text",
+                    "label": "(M)"
+                  },
+                  {
+                    "name": "13",
+                    "type": "text",
+                    "label": "(N)"
+                  },
+                  {
+                    "name": "14",
+                    "type": "text",
+                    "label": "(O)"
+                  },
+                  {
+                    "name": "15",
+                    "type": "text",
+                    "label": "(P)"
+                  },
+                  {
+                    "name": "16",
+                    "type": "text",
+                    "label": "(Q)"
+                  },
+                  {
+                    "name": "17",
+                    "type": "text",
+                    "label": "(R)"
+                  },
+                  {
+                    "name": "18",
+                    "type": "text",
+                    "label": "(S)"
+                  },
+                  {
+                    "name": "19",
+                    "type": "text",
+                    "label": "(T)"
+                  },
+                  {
+                    "name": "20",
+                    "type": "text",
+                    "label": "(U)"
+                  },
+                  {
+                    "name": "21",
+                    "type": "text",
+                    "label": "(V)"
+                  },
+                  {
+                    "name": "22",
+                    "type": "text",
+                    "label": "(W)"
+                  },
+                  {
+                    "name": "23",
+                    "type": "text",
+                    "label": "(X)"
+                  },
+                  {
+                    "name": "24",
+                    "type": "text",
+                    "label": "(Y)"
+                  },
+                  {
+                    "name": "25",
+                    "type": "text",
+                    "label": "(Z)"
+                  }
+                ],
+                "type": "collection",
+                "label": "Values in columns",
+                "metadata": [
+                  [
+                    [
+                      "Error Timestamp",
+                      "Submission ID",
+                      "Invoice ID",
+                      "Failed Module",
+                      "Error Type",
+                      "Error Message",
+                      "Resolution Status",
+                      "Resolution Notes"
+                    ]
+                  ]
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": 23,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {
+            "retry": false
+          },
+          "metadata": {
+            "designer": {
+              "x": 4745,
+              "y": -212
+            },
+            "expect": [
+              {
+                "name": "retry",
+                "type": "boolean",
+                "label": "Retry automatically",
+                "required": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "module": "google-sheets:updateCell",
+      "version": 2,
+      "parameters": {},
+      "mapper": {
+        "cell": "T{{7.rowNumber}}",
+        "from": "drive",
+        "value": "Sent",
+        "select": "list",
+        "sheetId": "Invoices",
+        "valueInputOption": "USER_ENTERED"
+      },
+      "metadata": {
+        "designer": {
+          "x": 5002,
+          "y": -1375
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:google",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "expect": [
+          {
+            "name": "select",
+            "type": "select",
+            "label": "Search Method",
+            "required": true,
+            "validate": {
+              "enum": [
+                "list",
+                "fromAll",
+                "map"
+              ]
+            }
+          },
+          {
+            "name": "cell",
+            "type": "text",
+            "label": "Cell",
+            "required": true
+          },
+          {
+            "name": "value",
+            "type": "text",
+            "label": "Value"
+          },
+          {
+            "name": "valueInputOption",
+            "type": "select",
+            "label": "Value input option",
+            "required": true,
+            "validate": {
+              "enum": [
+                "USER_ENTERED",
+                "RAW"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "type": "select",
+            "label": "Drive",
+            "required": true,
+            "validate": {
+              "enum": [
+                "drive",
+                "share",
+                "team"
+              ]
+            }
+          },
+          {
+            "name": "spreadsheetId",
+            "type": "file",
+            "label": "Spreadsheet Name",
+            "required": true
+          },
+          {
+            "name": "sheetId",
+            "type": "select",
+            "label": "Sheet Name",
+            "required": true
+          }
+        ]
+      },
+      "onerror": [
+        {
+          "id": 24,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {
+            "count": "3",
+            "retry": true,
+            "interval": "15"
+          },
+          "metadata": {
+            "designer": {
+              "x": 5054,
+              "y": -724
+            },
+            "expect": [
+              {
+                "name": "retry",
+                "type": "boolean",
+                "label": "Retry automatically",
+                "required": true
+              },
+              {
+                "name": "count",
+                "type": "uinteger",
+                "label": "Number of retries",
+                "required": true,
+                "validate": {
+                  "max": 10000,
+                  "min": 1
+                }
+              },
+              {
+                "name": "interval",
+                "type": "uinteger",
+                "label": "Minutes between retries",
+                "required": true,
+                "validate": {
+                  "max": 44640,
+                  "min": 1
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": true,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": true,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "notes": []
+  }
+}
